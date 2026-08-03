@@ -25,23 +25,23 @@ class Stack<T> implements StackLike<T>
     }
 
     get(index: number): T | undefined {
-        throw new Error("Method not implemented.");
+        return this.data.get(index);
     }
    
     set(index: number, value: T): T | undefined {
-        throw new Error("Method not implemented.");
+        return this.data.set(index, value);
     }
     
     indexOf(item: T): number {
-        
+        return this.data.indexOf(item);
     }
     
     insert(index: number, item: T): void {
-        throw new Error("Method not implemented.");
+        return this.data.insert(index, item);
     }
     
     removeAt(index: number): T | undefined {
-        throw new Error("Method not implemented.");
+        return this.data.removeAt(index);
     }
     
     add(element: T): void {
