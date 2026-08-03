@@ -43,7 +43,6 @@ export interface Collection<T> extends Iterable_<T>, Sized
 
 export interface Sequence<T> extends Collection<T>
 {
-    remove(): boolean;
     get(index: number): T | undefined;
     set(index: number, value: T): T | undefined;
     indexOf(item: T): number;
@@ -58,7 +57,7 @@ export interface QueueLike<T> extends Sequence<T>
     peek(): T | undefined;
 }
 
-export interface StackLike<T> extends Sequence<T>
+export interface StackLike<T> extends Omit<Sequence<T>, "remove">
 {
     push(item: T): void;
     pop(): T | undefined;

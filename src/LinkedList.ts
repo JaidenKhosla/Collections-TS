@@ -1,7 +1,9 @@
-import { type Collection, type DequeLike, DoubleNode} from "./types.js";
+import { type Collection, type DequeLike, DoubleNode, Sequence} from "./types.js";
 
-export default class LinkedList<T> implements Collection<T>, DequeLike<T>
+export default class LinkedList<T> implements Collection<T>, DequeLike<T>, Sequence<T>
 {
+
+
     private head?: DoubleNode<T>;
     private tail?: DoubleNode<T>;
     public size: number = 0;
@@ -171,6 +173,123 @@ export default class LinkedList<T> implements Collection<T>, DequeLike<T>
     
    public peekLast(): T | undefined {
         return this.tail?.data;
+    }
+
+    get(index: number): T | undefined {
+        let curr = this.head;
+        let idx = 0;
+
+        while(curr)
+        {
+            if(idx === index)
+            {
+                return curr.data;
+            }
+            
+            idx++;
+            curr = curr.next;
+        }
+
+        return undefined;
+    }
+
+    set(index: number, value: T): T | undefined {
+        let curr = this.head;
+        let idx = 0;
+
+        while(curr)
+        {
+            if(idx === index)
+            {
+                curr.data = value;
+            }
+            
+            idx++;
+            curr = curr.next;
+        }
+
+        return undefined;
+    }
+
+    indexOf(item: T): number {
+        let curr=  this.head;
+        let idx = 0;
+
+        while(curr)
+        {
+            if(curr.data === item)
+                return idx;
+
+            idx++;
+            curr = curr.next;
+        }
+
+        return -1;
+    }
+
+    insert(index: number, item: T): void {
+        let curr = this.head;
+        let idx = 0;
+
+        if(index === 0)
+        {
+            this.head = { data: item, next: this.head };
+            this.size++;
+        }
+
+        while(curr)
+        {
+            if(idx === index)
+            {
+                const node: DoubleNode<T> = { data: item, prev: curr.prev, next: curr};
+
+                curr.prev!.next = node;
+                curr.prev = node;
+
+                this.size++;
+                
+            }
+
+            idx++;
+            curr = curr.next;
+        }
+        
+    }
+    
+    removeAt(index: number): T | undefined {
+        let curr = this.head;
+        let idx = 0;
+
+        if(index === 0)
+        {
+            const headData = this.head?.data;
+
+            this.head = this.head?.next;
+
+            this.size--;
+
+            return headData;
+        }
+
+
+        while(curr)
+        {
+            if(idx === index)
+            {
+                const data = curr.data;
+
+                curr.prev!.next = curr.next;
+
+                this.size--;
+
+                return data;
+            }
+            
+            idx++;
+            curr = curr.next;
+        }
+
+        return undefined;
     }
 
     public *[Symbol.iterator](): Iterator<T, any, any> {
