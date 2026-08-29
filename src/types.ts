@@ -132,8 +132,7 @@ export interface HeapLike<T> extends Sized, Iterable_<T>
     poll(): T | undefined;
     peek(): T | undefined;
     
-    heapify(): void;
-    comparator(): (a: T, b: T) => number;
+    readonly comparator: (a: T, b: T) => number;
 }
 
 /*
@@ -141,19 +140,14 @@ DATASTRCUTURES TO IMPLEMENT:
 
 Deque
 HashMap
-Queue
-Stack
 Set
 SortedSet
 TreeSet
 HashSet
 TreeMap
 BitSet
-LinkedList
 LinkedHashMap
 IdentityHashMap
-Heap
-PriorityQueue
 */
 
 
