@@ -1,10 +1,10 @@
 export type Entry<K, V> = [K, V];
 
-export type SingleNode<T> = { data: T, next?: SingleNode<T>};
-export type DoubleNode<T> = { data: T, prev?: DoubleNode<T>, next?: DoubleNode<T>};
-export type TreeNode<T> = { data: T, left?: TreeNode<T>, right?: TreeNode<T>};
+export type SingleNode<T> = { data: T, next: SingleNode<T> | null};
+export type DoubleNode<T> = { data: T, prev: DoubleNode<T> | null, next: DoubleNode<T> | null};
+export type TreeNode<T> = { data: T, left: TreeNode<T> | null , right: TreeNode<T> | null};
 
-type Primitives = string | number | boolean | bigint;
+export type Primitives = string | number | boolean | bigint;
 
 export interface Comparable<T>
 {
@@ -21,26 +21,26 @@ interface Sized
     readonly size: number;
     isEmpty(): boolean;
 }
-
-
 export interface Collection<T> extends Iterable<T>, Sized
 {
     add(e: T): boolean;
-    addAll(collection: Collection<T>): boolean;
+    addAll(collection: Iterable<T>): boolean;
     contains(e: T): boolean;
-    containsAll(collection: Collection<T>): boolean;
+    containsAll(collection: Iterable<T>): boolean;
     remove(e: T): boolean;
-    removeAll(c: Collection<T>): boolean;
-    removeIf(filter: (a: T)=>boolean): boolean;
-    retainAll(e: Collection<T>): boolean;
+    removeAll(c: Iterable<T>): boolean;
+    retainAll(e: Iterable<T>): boolean;
     toArray(): T[];
+    
+    toString(): String;
 }
 
 interface Transformable<INNER_TYPE, RES_TYPE, COLLECTION_TYPE extends Collection<RES_TYPE>>
 {
     filter(filterFunction: (e: INNER_TYPE) => boolean): COLLECTION_TYPE;
+    removeIf(removalFunction: (e: INNER_TYPE)=>boolean): boolean;
     map(mapFunction: (e: INNER_TYPE) => RES_TYPE): COLLECTION_TYPE;
-    reduce<T>(initial: RES_TYPE, reduceFunction: (a: INNER_TYPE, b: INNER_TYPE) => T): T;
+    reduce<I>(initial: I, reduceFunction: (curr_value: I, b: INNER_TYPE) => I): I;
 }
 export interface Deque<T> extends Collection<T>, Transformable<T, T, Deque<T>>
 {
