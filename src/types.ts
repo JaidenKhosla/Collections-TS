@@ -4,6 +4,8 @@ export type SingleNode<T> = { data: T, next?: SingleNode<T>};
 export type DoubleNode<T> = { data: T, prev?: DoubleNode<T>, next?: DoubleNode<T>};
 export type TreeNode<T> = { data: T, left?: TreeNode<T>, right?: TreeNode<T>};
 
+type Primitives = string | number | boolean | bigint;
+
 export interface Comparable<T>
 {
     compareTo(other: T): number;
@@ -14,125 +16,107 @@ export interface Hashable
     hashCode(): number;
 }
 
-// interface CustomIterator<T> extends Iterator<T>
-// {
-//     remove(): void;
-// }
-
-export interface Sized {
+interface Sized
+{
     readonly size: number;
     isEmpty(): boolean;
-    clear(): void;
 }
 
-export interface Iterable_<T> {
-    [Symbol.iterator](): Iterator<T>;
-    forEach(fn: (index: number, item: T) => void): void;
-    map<E>(fn: (index: number, item: T) => E): Iterable<E>;
-    reduce<A>(initialValue: A, fn: (a: A, b: T) => A): A;
-    filter(fn: (index: number, item: T) => boolean): Iterable<T>;
-}
 
-export interface Collection<T> extends Iterable_<T>, Sized
+export interface Collection<T> extends Iterable<T>, Sized
 {
-    add(element: T): void;
-    remove(item: T): boolean;
-    contains(item: T): boolean;
+    add(e: T): boolean;
+    addAll(collection: Collection<T>): boolean;
+    contains(e: T): boolean;
+    containsAll(collection: Collection<T>): boolean;
+    remove(e: T): boolean;
+    removeAll(c: Collection<T>): boolean;
+    removeIf(filter: (a: T)=>boolean): boolean;
+    retainAll(e: Collection<T>): boolean;
     toArray(): T[];
 }
 
-export interface Sequence<T> extends Collection<T>
+interface Transformable<INNER_TYPE, RES_TYPE, COLLECTION_TYPE extends Collection<RES_TYPE>>
 {
-    get(index: number): T | undefined;
-    set(index: number, value: T): T | undefined;
-    indexOf(item: T): number;
-    insert(index: number, item: T): void;
-    removeAt(index: number): T | undefined;
+    filter(filterFunction: (e: INNER_TYPE) => boolean): COLLECTION_TYPE;
+    map(mapFunction: (e: INNER_TYPE) => RES_TYPE): COLLECTION_TYPE;
+    reduce<T>(initial: RES_TYPE, reduceFunction: (a: INNER_TYPE, b: INNER_TYPE) => T): T;
 }
-
-export interface QueueLike<T> extends Sequence<T>
+export interface Deque<T> extends Collection<T>, Transformable<T, T, Deque<T>>
 {
-    push(item: T): void;
-    poll(): T | undefined;
-    peek(): T | undefined;
-}
+    addFirst(e: T): boolean;
+    addLast(e: T): boolean;
 
-export interface StackLike<T> extends Omit<Sequence<T>, "remove">
-{
-    push(item: T): void;
-    pop(): T | undefined;
-    peek(): T | undefined;
-}
-
-export interface DequeLike<T> extends Collection<T>
-{
-    addFirst(item: T): void;
-    addLast(item: T): void;
+    getFirst(): T | undefined;
+    getLast(): T | undefined;
 
     removeFirst(): T | undefined;
     removeLast(): T | undefined;
-
-    peekFirst(): T | undefined;
-    peekLast(): T | undefined;
+    
+    removeFirstOccurrence(e: T): boolean;
+    removeLastOccurrence(e: T): boolean;
 }
 
-export interface SetLike<T> extends Collection<T>
+export interface List<T> extends Collection<T>, Transformable<[T, number], T, List<T>>
 {
-    union(other: Set<T>): Set<T>;
-    intersect(other: Set<T>): Set<T>;
-    difference(other: Set<T>): Set<T>;
+    get(index: number): T;
+    indexOf(e: T): number;
+    lastIndexOf(e: T): number;
+    removeAt(index: number): T;
+
+    set(index: number, e: T): T;
+    subList(from: number, to: number): List<T>;
 }
 
-export interface SortedNavigable<T> {
-  first(): T | undefined;
-  last(): T | undefined;
-  floor(item: T): T | undefined; 
-  ceiling(item: T): T | undefined; 
-  lower(item: T): T | undefined;   
-  higher(item: T): T | undefined;   
-  subSet(from: T, to: T): T[];
-}
-
-export interface MapLike<K,V> extends Sized, Iterable_<Entry<K,V>>
+export interface Map<K, V> extends Collection<Entry<K, V>>, Transformable<Entry<K, V>, Entry<K, V>, Map<K, V>>
 {
-    get(key: K): V|undefined;
-    getOrDefautl(key: K, def: V): V;
+    compute(k: K, remappingFunction: (mapKey: K, mapValue: V | undefined) => V | undefined): V | undefined;
+    containsKey(k: K): boolean;
+    containsValue(v: V | undefined): boolean;
 
-    put(key: K, value: V): V;
-    putAll(entries: Entry<K,V>[]): void;
-    putIfAbsent(key: K, value: V): V;
+    entrySet(): Entry<K,V | undefined>[];
+    
+    get(k: K): V | undefined;
+    getOrDefault(k: K, defaultValue: V | undefined): V | undefined;
 
-    remove(key: K): V;
-    remove(key: K, value: V): boolean;
+    isEmtpy(): boolean;
 
-    containsKey(key: K): boolean;
-    containsValue(value: V): boolean;
-    containsEntry(key: K, value: V): boolean;
+    keySet(): K[];
+    entrySet(): Entry<K, V | undefined>[];
 
-    entries(): Entry<K,V>[];
-    keys(): K[];
+    put(k: K, v: V | undefined): V | undefined;
+    putAll(m: Map<K, V>): void;
+    putIfAbsent(k: K, v: V | undefined): V | undefined;
+
+    removeKey(k: K): V | undefined;
+
     values(): V[];
 }
 
-export interface SortedMap<K,V> extends MapLike<K,V>
+export interface Queue<T> extends Collection<T>, Transformable<T, T, Queue<T>> {}
+export interface Set<T> extends Collection<T>, Transformable<T, T, Set<T>> {}
+
+export interface SortedSet<T extends Comparable<T> | Primitives> extends Set<T>
 {
+    comparator(): (a: T, b: T) => number;
+    first(): T | undefined;
+    last(): T | undefined;
+    
+    headSet(toElement: T): SortedSet<T>;
+    tailSet(fromElement: T): SortedSet<T>;
+    subSet(from: T, to: T): SortedSet<T>;
+}
+
+export interface SortedMap<K extends Comparable<K> | Primitives, V> 
+{
+    comparator(): (k1: K, k2: K) => number;
+    
     firstKey(): K | undefined;
     lastKey(): K | undefined;
 
-    floorKey(key: K): K | undefined;
-    ceilingKey(key: K): K | undefined;
-    
-    lowerKey(key: K): K | undefined;
-    higherKey(key: K): K | undefined;
-}
-
-export interface HeapLike<T> extends Sized, Iterable_<T>
-{
-    offer(item: T): void;
-    poll(): T | undefined;
-    peek(): T | undefined;
-    
-    readonly comparator: (a: T, b: T) => number;
+    headMap(toKey: K): SortedMap<K,V>;
+    tailMap(fromKey: K): SortedMap<K,V>;
+    tailMap(fromKey: K, toKey: K): SortedMap<K,V>;
 }
 
 /*
@@ -148,6 +132,9 @@ TreeMap
 BitSet
 LinkedHashMap
 IdentityHashMap
+LinkedList
+Stack
+Queue
 */
 
 
