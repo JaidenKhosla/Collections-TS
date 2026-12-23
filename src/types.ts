@@ -1,10 +1,12 @@
-export type Entry<K, V> = [K, V];
+export type Entry<K, V> = readonly [K, V];
 
 export type SingleNode<T> = { data: T, next: SingleNode<T> | null};
 export type DoubleNode<T> = { data: T, prev: DoubleNode<T> | null, next: DoubleNode<T> | null};
 export type TreeNode<T> = { data: T, left: TreeNode<T> | null , right: TreeNode<T> | null};
 
-export type Primitives = string | number | boolean | bigint;
+export type Comparator<T> = (a: T, b: T) => -1|0|1;
+
+export type Primitive = string | number | boolean | bigint;
 
 export interface Comparable<T>
 {
@@ -38,7 +40,7 @@ export interface Collection<T> extends Iterable<T>, Sized
 interface Transformable<INNER_TYPE, RES_TYPE, COLLECTION_TYPE extends Collection<RES_TYPE>>
 {
     filter(filterFunction: (e: INNER_TYPE) => boolean): COLLECTION_TYPE;
-    removeIf(removalFunction: (e: INNER_TYPE)=>boolean): boolean;
+    removeIf(removalFunction: (e: INNER_TYPE)=>boolean): RES_TYPE[];
     map(mapFunction: (e: INNER_TYPE) => RES_TYPE): COLLECTION_TYPE;
     reduce<I>(initial: I, reduceFunction: (curr_value: I, b: INNER_TYPE) => I): I;
 }
@@ -70,23 +72,23 @@ export interface List<T> extends Collection<T>, Transformable<[T, number], T, Li
 
 export interface Map<K, V> extends Collection<Entry<K, V>>, Transformable<Entry<K, V>, Entry<K, V>, Map<K, V>>
 {
-    compute(k: K, remappingFunction: (mapKey: K, mapValue: V | undefined) => V | undefined): V | undefined;
+    compute(k: K, remappingFunction: (mapKey: K, mapValue: V | undefined) => V): V | undefined;
     containsKey(k: K): boolean;
-    containsValue(v: V | undefined): boolean;
+    containsValue(v: V): boolean;
 
-    entrySet(): Entry<K,V | undefined>[];
+    entrySet(): Entry<K,V>[];
     
     get(k: K): V | undefined;
-    getOrDefault(k: K, defaultValue: V | undefined): V | undefined;
+    getOrDefault(k: K, defaultValue: V): V | undefined;
 
     isEmtpy(): boolean;
 
     keySet(): K[];
-    entrySet(): Entry<K, V | undefined>[];
+    entrySet(): Entry<K, V>[];
 
-    put(k: K, v: V | undefined): V | undefined;
-    putAll(m: Map<K, V>): void;
-    putIfAbsent(k: K, v: V | undefined): V | undefined;
+    put(k: K, v: V): V | undefined;
+    putAll(m: Iterable<Entry<K, V>>): void;
+    putIfAbsent(k: K, v: V): V | undefined;
 
     removeKey(k: K): V | undefined;
 
@@ -96,7 +98,7 @@ export interface Map<K, V> extends Collection<Entry<K, V>>, Transformable<Entry<
 export interface Queue<T> extends Collection<T>, Transformable<T, T, Queue<T>> {}
 export interface Set<T> extends Collection<T>, Transformable<T, T, Set<T>> {}
 
-export interface SortedSet<T extends Comparable<T> | Primitives> extends Set<T>
+export interface SortedSet<T> extends Set<T>
 {
     comparator(): (a: T, b: T) => number;
     first(): T | undefined;
@@ -107,7 +109,7 @@ export interface SortedSet<T extends Comparable<T> | Primitives> extends Set<T>
     subSet(from: T, to: T): SortedSet<T>;
 }
 
-export interface SortedMap<K extends Comparable<K> | Primitives, V> 
+export interface SortedMap<K, V> 
 {
     comparator(): (k1: K, k2: K) => number;
     
@@ -122,7 +124,7 @@ export interface SortedMap<K extends Comparable<K> | Primitives, V>
 /*
 DATASTRCUTURES TO IMPLEMENT:
 
-Deque
+~~Deque~~
 HashMap
 Set
 SortedSet
@@ -131,10 +133,11 @@ HashSet
 TreeMap
 BitSet
 LinkedHashMap
+PriorityQueue
 IdentityHashMap
-LinkedList
+~~LinkedList~~
 Stack
-Queue
+~~Queue~~
 */
 
 

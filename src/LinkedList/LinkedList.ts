@@ -1,11 +1,11 @@
 import type { Collection, Deque, DoubleNode, SingleNode } from "../types";
-import type { Primitives } from "../types";
+import type { Primitive } from "../types";
 
 export default class LinkedList<T> implements Deque<T>
 {
     size: number;
-    head: DoubleNode<T> | null;
-    tail: DoubleNode<T> | null;
+    private head: DoubleNode<T> | null;
+    private tail: DoubleNode<T> | null;
 
     constructor(initial_collection?: Iterable<T>)
     {
@@ -57,7 +57,7 @@ export default class LinkedList<T> implements Deque<T>
 
         if(this.tail === this.head) this.tail = null;
         this.head = this.head?.next || null;
-        if(this.head) this.head.prev = null;
+        if(this.head !== null) this.head.prev = null;
 
         this.size--;
 
@@ -70,7 +70,7 @@ export default class LinkedList<T> implements Deque<T>
 
         if(this.head === this.tail) this.head = null;
         this.tail = this.tail?.prev || null;
-        if(this.tail) this.tail.next = null;
+        if(this.tail !== null) this.tail.next = null;
 
         this.size--;
 
@@ -79,7 +79,7 @@ export default class LinkedList<T> implements Deque<T>
 
     private removeNode(node: DoubleNode<T>)
     {
-        if(node.prev) node.prev.next = node.next;
+        if(node.prev !== null) node.prev.next = node.next;
         
         if(this.head === node) this.head = node.next;
         if(this.tail === node) this.tail = node.prev;
@@ -164,7 +164,7 @@ export default class LinkedList<T> implements Deque<T>
         let res = false;
         let curr = this.head;
 
-        while(curr)
+        while(curr !== null)
         {
             if(curr.data === e)
             {
@@ -187,17 +187,17 @@ export default class LinkedList<T> implements Deque<T>
         return res;
     }
 
-    removeIf(removalFunction: (a: T) => boolean): boolean 
+    removeIf(removalFunction: (a: T) => boolean): T[] 
     {
-        let res = false;
+        const res = [];
         let curr = this.head;
 
         while(curr !== null)
         {
             if(removalFunction(curr.data))
             {
+                res.push(curr.data);
                 this.removeNode(curr);
-                res = true;
             }
 
             curr = curr.next;
@@ -206,9 +206,11 @@ export default class LinkedList<T> implements Deque<T>
         return res;
     }
 
-    retainAll(e: Collection<T>): boolean 
+    retainAll(e: Iterable<T>): boolean 
     {
-        return this.removeIf((el)=> !e.contains(el));
+        const arr: T[] = [];
+        for(const el of e) arr.push(el);
+        return this.removeIf((el)=> arr.indexOf(el) === -1).length > 0;
     }
 
     toArray(): T[] 
@@ -258,7 +260,7 @@ export default class LinkedList<T> implements Deque<T>
 
         let curr = this.head;
 
-        while(curr)
+        while(curr !== null)
         {
             str += delim + JSON.stringify(curr.data);
             delim = ",";
@@ -275,7 +277,7 @@ export default class LinkedList<T> implements Deque<T>
     {
         let curr = this.head;
 
-        while(curr)
+        while(curr !== null)
         {
             yield curr.data;
 
