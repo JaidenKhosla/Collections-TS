@@ -61,6 +61,8 @@ export default class LinkedList<T> implements Deque<T>
 
     removeFirst(): T | undefined 
     {
+        if(this.isEmpty()) return undefined;
+
         const data = this.head?.data;
 
         if(this.tail === this.head) this.tail = null;
@@ -74,6 +76,8 @@ export default class LinkedList<T> implements Deque<T>
     
     removeLast(): T | undefined 
     {
+        if(this.isEmpty()) return undefined;
+
         const data = this.tail?.data;
 
         if(this.head === this.tail) this.head = null;
@@ -88,6 +92,7 @@ export default class LinkedList<T> implements Deque<T>
     private removeNode(node: DoubleNode<T>)
     {
         if(node.prev !== null) node.prev.next = node.next;
+        if(node.next !== null) node.next.prev = node.prev;
         
         if(this.head === node) this.head = node.next;
         if(this.tail === node) this.tail = node.prev;
@@ -138,8 +143,8 @@ export default class LinkedList<T> implements Deque<T>
 
     addAll(collection: Iterable<T>): boolean 
     {
-        let res = true;
-        for(const el of collection) res = res && this.addLast(el); 
+        let res = false;
+        for(const el of collection) res = this.addLast(el) || res; 
         return res;
     }
 
@@ -261,7 +266,7 @@ export default class LinkedList<T> implements Deque<T>
         return initial;
     }
  
-    toString(): String 
+    toString(): string 
     {
         let str = "[";
         let delim = "";
