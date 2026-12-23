@@ -14,7 +14,7 @@ function isHashable(obj: any): obj is Hashable
     return typeof obj["hashCode"] === "function" && typeof obj.hashCode() === "number";
 }
 
-function isPrimitive(obj: any): obj is Primitive
+export function isPrimitive(obj: any): obj is Primitive
 {
     return !(typeof obj in NON_PRIMITIVES);
 }

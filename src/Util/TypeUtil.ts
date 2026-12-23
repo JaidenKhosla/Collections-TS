@@ -1,4 +1,5 @@
 import { Stringable } from "../types";
+import { isPrimitive } from "./HashUtil";
 
 export function hasToString(o: any): o is Stringable
 {
@@ -7,8 +8,9 @@ export function hasToString(o: any): o is Stringable
 
 export function stringify(o: any): String
 {
-    if(hasToString(o)) 
+    if(!isPrimitive(o) && hasToString(o)) 
         return o.toString();
     
     return JSON.stringify(o);
 }
+

@@ -30,6 +30,7 @@ export interface Stringable
 }
 export interface Collection<T> extends Iterable<T>, Sized, Stringable
 {
+    clear(): void;
     add(e: T): boolean;
     addAll(collection: Iterable<T>): boolean;
     contains(e: T): boolean;

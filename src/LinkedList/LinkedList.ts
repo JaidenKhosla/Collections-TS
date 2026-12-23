@@ -16,6 +16,13 @@ export default class LinkedList<T> implements Deque<T>
 
         for(const e of initial_collection || []) this.addLast(e);
     }
+    
+    clear()
+    {
+        this.head = null;
+        this.tail = null;
+        this.size = 0;
+    }
 
     addFirst(e: T): boolean 
     {
@@ -94,7 +101,7 @@ export default class LinkedList<T> implements Deque<T>
 
         while(curr !== null)
         {
-            if(curr.data === e)
+            if(Object.is(curr.data, e))
             {
                 this.removeNode(curr);
                 return true;
@@ -112,7 +119,7 @@ export default class LinkedList<T> implements Deque<T>
 
         while(curr !== null)
         {
-            if(curr.data === e)
+            if(Object.is(curr.data, e))
             {
                 this.removeNode(curr);
                 return true;
@@ -143,12 +150,12 @@ export default class LinkedList<T> implements Deque<T>
 
         while(head !== tail)
         {
-            if(head?.data === e || tail?.data === e) return true;
+            if(Object.is(head?.data, e) || Object.is(tail?.data,e)) return true;
 
             head = head?.next || null; tail = tail?.prev || null;
         }
 
-        return head?.data === e;
+        return Object.is(head?.data, e);
     }
 
     containsAll(collection: Iterable<T>): boolean 
@@ -167,7 +174,7 @@ export default class LinkedList<T> implements Deque<T>
 
         while(curr !== null)
         {
-            if(curr.data === e)
+            if(Object.is(curr.data, e))
             {
                 this.removeNode(curr);
                 res = true;

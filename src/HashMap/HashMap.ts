@@ -10,12 +10,14 @@ export class HashMap<K, V> implements Map<K, V>
 {
     size: number;
     
-    private buckets: LinkedList<Entry<K, V>>[];
+    buckets: LinkedList<Entry<K, V>>[];
+    
     
     constructor(c?: Iterable<Entry<K, V>>)
-    {
+    {    
         this.size = 0;
-        this.buckets = new Array(INITIAL_CAPACITY).map((_)=>new LinkedList<Entry<K, V>>());
+        this.buckets = [];
+        for(let _ = 0; _ < INITIAL_CAPACITY; _++) this.buckets.push(new LinkedList<Entry<K,V>>());
 
         for(const el of c || []) this.put(el[0], el[1]);
     }
@@ -39,9 +41,18 @@ export class HashMap<K, V> implements Map<K, V>
 
     }
 
-    compute(k: K, remappingFunction: (mapKey: K, mapValue: V | undefined) => V): V | undefined 
+    clear()
     {
-        return this.put(k, remappingFunction(k, this.get(k)));
+        this.size = 0;
+        this.buckets = [];
+        for(let _ = 0; _ < INITIAL_CAPACITY; _++) this.buckets.push(new LinkedList<Entry<K,V>>());
+    }
+
+    compute(k: K, remappingFunction: (mapKey: K, mapValue: V | undefined) => V): V | undefined 
+    {   
+        const value = remappingFunction(k, this.get(k));
+        this.put(k, value);
+        return value;
     }
     
     containsKey(k: K): boolean 
@@ -49,7 +60,7 @@ export class HashMap<K, V> implements Map<K, V>
         const bucket = this.buckets[this.getIndex(k)]!;
 
         for(const entry of bucket)
-            if(entry[0] === k) 
+            if(Object.is(entry[0], k)) 
                 return true;
 
         return false;
@@ -57,7 +68,11 @@ export class HashMap<K, V> implements Map<K, V>
 
     containsValue(v: V): boolean 
     {
-        throw new Error("Method not implemented.");
+        for(const [, value] of this)
+            if(Object.is(v, value))
+                return true;
+
+        return false;
     }
     
     entrySet(): Entry<K, V>[]
@@ -77,7 +92,7 @@ export class HashMap<K, V> implements Map<K, V>
 
 
         for(const entry of bucket)
-            if(entry[0] === k) return entry[1];
+            if(Object.is(entry[0], k)) return entry[1];
 
         return undefined;
     }
@@ -113,9 +128,9 @@ export class HashMap<K, V> implements Map<K, V>
         {
             const entry = bucket.removeFirst()!;
             
-            if(entry[0] === k)
+            if(Object.is(entry[0], k))
             {
-                bucket.addFirst([ k, v]);
+                bucket.addFirst([k, v]);
 
                 return entry[1];
             }
@@ -142,14 +157,25 @@ export class HashMap<K, V> implements Map<K, V>
         const prevValue = this.put(k ,v);
         if(prevValue !== undefined) this.put(k, prevValue);
         
-        return prevValue || v;
+        return prevValue;
     }
 
     removeKey(k: K): V | undefined 
     {
         const bucket = this.buckets[this.getIndex(k)]!;
 
-        return bucket.removeIf((e)=>e[0] === k)[0]?.[1];
+        for(let _ = 0; _ < bucket.size; _++)
+        {
+            const entry = bucket.removeFirst()!;
+
+            if(Object.is(entry[0], k))
+            {
+                this.size--;
+                return entry[1];
+            }
+            else
+                bucket.addLast(entry);
+        }
     }
 
     values(): V[] 
@@ -173,16 +199,17 @@ export class HashMap<K, V> implements Map<K, V>
     addAll(collection: Iterable<Entry<K, V>>): boolean 
     {
         let res = true;
+        let iterated = false;
 
         for(const entry of collection)
-            res = res && this.add(entry);
+            res = res && ( iterated = true) && this.add(entry);
         
-        return res;
+        return res && iterated;
     }
 
     contains(e: Entry<K, V>): boolean 
     {
-        return this.get(e[0]) === e[1];
+        return Object.is(this.get(e[0]), e[1]);
     }
 
     containsAll(collection: Iterable<Entry<K, V>>): boolean 
@@ -196,7 +223,7 @@ export class HashMap<K, V> implements Map<K, V>
 
     remove(e: Entry<K, V>): boolean 
     {
-        if(this.get(e[0]) === e[1])
+        if(Object.is(this.get(e[0]), e[1]))
         {
             this.removeKey(e[0]);
             return true;
@@ -218,9 +245,18 @@ export class HashMap<K, V> implements Map<K, V>
     retainAll(e: Iterable<Entry<K, V>>): boolean 
     {
         const arr: Entry<K,V>[] = [];
-        for(const el of e) arr.push(el);
+     
+        for(const el of e)
+            if(this.contains(el))
+                arr.push(el);
+        
+        const ogSize = this.size;
+        
+        this.clear();
 
-        return this.removeIf((e)=> arr.indexOf(e) === -1).length > 0;
+        this.putAll(arr);
+
+        return this.size !== ogSize;
     }
 
     toArray(): Entry<K, V>[] 
@@ -230,16 +266,16 @@ export class HashMap<K, V> implements Map<K, V>
 
     toString(): String 
     {
-        let strRes = "{";
+        let strRes = "[";
         let delim = "";
 
         for(const [key, value] of this)
         {
-            strRes += delim + `${stringify(key)} : ${stringify(value)}`;
-            delim = ", ";
+            strRes += delim + `[${stringify(key)},${stringify(value)}]`;
+            delim = ",";
         } 
 
-        return strRes + "}";
+        return strRes + "]";
     }
     
     isEmpty(): boolean 
@@ -264,16 +300,20 @@ export class HashMap<K, V> implements Map<K, V>
 
         for(let i = 0; i < this.buckets.length; i++)
         {
-            const ogBucket = this.buckets[i]!;
-            const newBucket = new LinkedList<Entry<K, V>>();
+            const bucket = this.buckets[i]!;
 
-            for(const entry of ogBucket)
-                if(!removalFunction(entry))
-                    newBucket.addLast(entry);
-                else
+            for(let _ = 0; _ < bucket.size; _++)
+            {
+                const entry = bucket.removeFirst()!;
+
+                if(removalFunction(entry))
+                {
                     removed.push(entry);
-
-            this.buckets[i] = newBucket;
+                    this.size--;
+                }
+                else
+                    bucket.addLast(entry);
+            }
         }
 
         return removed;

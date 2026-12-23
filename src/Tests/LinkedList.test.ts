@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import LinkedList from "./LinkedList";
+import LinkedList from "../LinkedList/LinkedList";
 
 let arr: number[] = [];
 let linkedList = new LinkedList<number>();
