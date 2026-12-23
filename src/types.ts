@@ -26,7 +26,7 @@ export interface Sized
 
 export interface Stringable
 {
-    toString(): String;
+    toString(): string;
 }
 export interface Collection<T> extends Iterable<T>, Sized, Stringable
 {
@@ -84,9 +84,7 @@ export interface Map<K, V> extends Collection<Entry<K, V>>, Transformable<Entry<
     entrySet(): Entry<K,V>[];
     
     get(k: K): V | undefined;
-    getOrDefault(k: K, defaultValue: V): V | undefined;
-
-    isEmtpy(): boolean;
+    getOrDefault(k: K, defaultValue: V): V;
 
     keySet(): K[];
     entrySet(): Entry<K, V>[];

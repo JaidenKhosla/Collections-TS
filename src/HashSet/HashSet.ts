@@ -8,13 +8,12 @@ const LOAD_BALANCING_FACTOR = 0.75;
 
 export default class HashSet<T> implements Set<T>
 {
-    size: number;
-    buckets: LinkedList<T>[];
+    size: number = 0;
+    buckets: LinkedList<T>[] = [];
 
     constructor(c?: Iterable<T>)
     {
-        this.size = 0;
-        this.buckets = new Array(INITIAL_CAPACITY).map((_)=> new LinkedList<T>());
+        this.clear();
 
         for(const el of c || []) this.add(el);
     }
@@ -36,6 +35,14 @@ export default class HashSet<T> implements Set<T>
             this.buckets = newBuckets;
         }
     
+    }
+
+    clear()
+    {
+        this.size = 0;
+        this.buckets = [];
+
+        for(let _ = 0; _ < INITIAL_CAPACITY; _++) this.buckets.push(new LinkedList<T>());
     }
 
     add(e: T): boolean 
@@ -86,7 +93,11 @@ export default class HashSet<T> implements Set<T>
     addAll(collection: Iterable<T>): boolean 
     {
         let res = false;
-        for(const el of collection) res = res && this.add(el);
+
+        for(const el of collection) 
+        {
+            res = this.add(el) || res;
+        }    
 
         return res;
     }
@@ -99,7 +110,7 @@ export default class HashSet<T> implements Set<T>
         {
             const el = bucket.removeFirst()!;
 
-            if(el === e)
+            if(Object.is(el, e))
             {
                 bucket.addFirst(el);
                 return true;
@@ -128,7 +139,7 @@ export default class HashSet<T> implements Set<T>
         {
             const el = bucket.removeFirst()!;
 
-            if(el === e)
+            if(Object.is(el, e))
             {
                 this.size--;
                 return true;
@@ -142,17 +153,25 @@ export default class HashSet<T> implements Set<T>
 
     removeAll(c: Iterable<T>): boolean 
     {
-        let res = true;
-        for(const el of c) res = res && this.remove(el);
+        let res = false;
+        for(const el of c) res = this.remove(el) || res;
         return res;
     }
 
     retainAll(e: Iterable<T>): boolean 
     {
         const arr: T[] = [];
-        for(const el of e) arr.push(el);
+        for(const el of e)
+            if(this.contains(el))
+                arr.push(el);
+        
+        const ogSize = this.size;
 
-        return this.removeIf((e)=> arr.indexOf(e) === -1).length > 0;
+        this.clear();
+
+        this.addAll(arr);
+
+        return this.size !== ogSize;
     }
 
     toArray(): T[] 
@@ -162,7 +181,7 @@ export default class HashSet<T> implements Set<T>
         return res;
     }
 
-    toString(): String 
+    toString(): string 
     {
         let res = "[";
         let delim = "";
@@ -205,16 +224,22 @@ export default class HashSet<T> implements Set<T>
 
         for(let i = 0; i < this.buckets.length; i++)
         {
-            const ogBucket = this.buckets[i]!;
-            const newBucket = new LinkedList<T>();
+            const bucket = this.buckets[i]!;
 
-            for(const el of ogBucket)
-                if(!removalFunction(el))
-                    newBucket.addLast(el);
+            const size = bucket.size;
+
+            for(let _ = 0; _ < size; _++)
+            {
+                const value = bucket.removeFirst()!;
+
+                if(removalFunction(value))
+                {
+                    this.size--;
+                    removed.push(value);
+                }
                 else
-                    removed.push(el);
-
-            this.buckets[i] = newBucket;
+                    bucket.addLast(value);
+            }
         }
 
         return removed;

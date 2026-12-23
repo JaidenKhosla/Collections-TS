@@ -52,7 +52,7 @@ export default function MapTests(
 
             map.add([1, "One"]);
 
-            expect(map.add([1, "Updated"])).toBe(false);
+            expect(map.add([1, "Updated"])).toBe(true);
             expect(map.get(1)).toBe("Updated");
             expect(map.size).toBe(1);
         });
@@ -68,12 +68,12 @@ export default function MapTests(
                 [3, "Three"]
             ])).toBe(true);
 
-            expect(map.size).toBe(3);
+            expect(map.size, map.toString()).toBe(3);
 
             expect(map.addAll([
                 [1, "Updated"],
                 [2, "Updated"]
-            ])).toBe(false);
+            ])).toBe(true);
 
             expect(map.get(1)).toBe("Updated");
             expect(map.size).toBe(3);

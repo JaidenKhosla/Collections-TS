@@ -8,17 +8,13 @@ const LOAD_BALANCING_FACTOR = 0.75;
 
 export class HashMap<K, V> implements Map<K, V>
 {
-    size: number;
-    
-    buckets: LinkedList<Entry<K, V>>[];
+    size: number = 0;
+    buckets: LinkedList<Entry<K, V>>[] = [];
     
     
     constructor(c?: Iterable<Entry<K, V>>)
     {    
-        this.size = 0;
-        this.buckets = [];
-        for(let _ = 0; _ < INITIAL_CAPACITY; _++) this.buckets.push(new LinkedList<Entry<K,V>>());
-
+        this.clear();
         for(const el of c || []) this.put(el[0], el[1]);
     }
 
@@ -97,7 +93,7 @@ export class HashMap<K, V> implements Map<K, V>
         return undefined;
     }
 
-    getOrDefault(k: K, defaultValue: V): V | undefined 
+    getOrDefault(k: K, defaultValue: V): V 
     {
         return this.get(k) || defaultValue;
     }
@@ -191,20 +187,19 @@ export class HashMap<K, V> implements Map<K, V>
 
     add(e: Entry<K, V>): boolean 
     {
-        const ogSize = this.size;
-        this.put(e[0], e[1]);
-        return this.size > ogSize;
+        return this.put(e[0], e[1]) !== e[1];
     }
 
     addAll(collection: Iterable<Entry<K, V>>): boolean 
     {
-        let res = true;
-        let iterated = false;
+        let res = false;
 
         for(const entry of collection)
-            res = res && ( iterated = true) && this.add(entry);
+        {
+            res = this.add(entry) || res;
+        }
         
-        return res && iterated;
+        return res;
     }
 
     contains(e: Entry<K, V>): boolean 
@@ -264,7 +259,7 @@ export class HashMap<K, V> implements Map<K, V>
         return this.entrySet();
     }
 
-    toString(): String 
+    toString(): string 
     {
         let strRes = "[";
         let delim = "";
@@ -302,7 +297,9 @@ export class HashMap<K, V> implements Map<K, V>
         {
             const bucket = this.buckets[i]!;
 
-            for(let _ = 0; _ < bucket.size; _++)
+            const size = bucket.size;
+
+            for(let _ = 0; _ < size; _++)
             {
                 const entry = bucket.removeFirst()!;
 
