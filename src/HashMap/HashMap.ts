@@ -1,6 +1,7 @@
 import { Entry, Map } from "../types";
 import LinkedList from "../LinkedList/LinkedList";
 import hash from "../Util/HashUtil";
+import { stringify } from "../Util/TypeUtil";
 
 const INITIAL_CAPACITY = 16;
 const LOAD_BALANCING_FACTOR = 0.75;
@@ -10,7 +11,7 @@ export class HashMap<K, V> implements Map<K, V>
     size: number;
     
     private buckets: LinkedList<Entry<K, V>>[];
-
+    
     constructor(c?: Iterable<Entry<K, V>>)
     {
         this.size = 0;
@@ -234,7 +235,7 @@ export class HashMap<K, V> implements Map<K, V>
 
         for(const [key, value] of this)
         {
-            strRes += delim + `${key} : ${value}`;
+            strRes += delim + `${stringify(key)} : ${stringify(value)}`;
             delim = ", ";
         } 
 

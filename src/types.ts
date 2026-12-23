@@ -18,12 +18,17 @@ export interface Hashable
     hashCode(): number;
 }
 
-interface Sized
+export interface Sized
 {
     readonly size: number;
     isEmpty(): boolean;
 }
-export interface Collection<T> extends Iterable<T>, Sized
+
+export interface Stringable
+{
+    toString(): String;
+}
+export interface Collection<T> extends Iterable<T>, Sized, Stringable
 {
     add(e: T): boolean;
     addAll(collection: Iterable<T>): boolean;
@@ -33,11 +38,10 @@ export interface Collection<T> extends Iterable<T>, Sized
     removeAll(c: Iterable<T>): boolean;
     retainAll(e: Iterable<T>): boolean;
     toArray(): T[];
-    
-    toString(): String;
+
 }
 
-interface Transformable<INNER_TYPE, RES_TYPE, COLLECTION_TYPE extends Collection<RES_TYPE>>
+export interface Transformable<INNER_TYPE, RES_TYPE, COLLECTION_TYPE extends Collection<RES_TYPE>>
 {
     filter(filterFunction: (e: INNER_TYPE) => boolean): COLLECTION_TYPE;
     removeIf(removalFunction: (e: INNER_TYPE)=>boolean): RES_TYPE[];
@@ -96,7 +100,12 @@ export interface Map<K, V> extends Collection<Entry<K, V>>, Transformable<Entry<
 }
 
 export interface Queue<T> extends Collection<T>, Transformable<T, T, Queue<T>> {}
-export interface Set<T> extends Collection<T>, Transformable<T, T, Set<T>> {}
+export interface Set<T> extends Collection<T>, Transformable<T, T, Set<T>> 
+{
+    union(c: Iterable<T>): Set<T>;
+    intersection(c: Iterable<T>): Set<T>;
+    difference(c: Iterable<T>): Set<T>;
+}
 
 export interface SortedSet<T> extends Set<T>
 {
@@ -125,7 +134,7 @@ export interface SortedMap<K, V>
 DATASTRCUTURES TO IMPLEMENT:
 
 ~~Deque~~
-HashMap
+~~HashMap~~
 Set
 SortedSet
 TreeSet

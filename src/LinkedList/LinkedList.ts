@@ -1,5 +1,6 @@
 import type { Collection, Deque, DoubleNode, SingleNode } from "../types";
 import type { Primitive } from "../types";
+import { stringify } from "../Util/TypeUtil";
 
 export default class LinkedList<T> implements Deque<T>
 {
@@ -262,7 +263,7 @@ export default class LinkedList<T> implements Deque<T>
 
         while(curr !== null)
         {
-            str += delim + JSON.stringify(curr.data);
+            str += delim + stringify(curr.data);
             delim = ",";
 
             curr = curr.next;
