@@ -176,9 +176,7 @@ export default class HashSet<T> implements Set<T>
 
     toArray(): T[] 
     {
-        const res: T[] = [];
-        for(const el of this) res.push(el);
-        return res;
+        return [...this];
     }
 
     toString(): string 

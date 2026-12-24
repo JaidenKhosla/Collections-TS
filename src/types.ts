@@ -98,7 +98,11 @@ export interface Map<K, V> extends Collection<Entry<K, V>>, Transformable<Entry<
     values(): V[];
 }
 
-export interface Queue<T> extends Collection<T>, Transformable<T, T, Queue<T>> {}
+export interface Queue<T> extends Collection<T>, Transformable<T, T, Queue<T>> 
+{
+    poll(): T | undefined;
+    peek(): T | undefined;
+}
 export interface Set<T> extends Collection<T>, Transformable<T, T, Set<T>> 
 {
     union(c: Iterable<T>): Set<T>;

@@ -228,10 +228,7 @@ export default class LinkedList<T> implements Deque<T>
 
     toArray(): T[] 
     {
-        let arr: T[] = [];
-        for(const el of this) arr.push(el);
-
-        return arr;
+        return [...this]
     }
     
     isEmpty(): boolean 

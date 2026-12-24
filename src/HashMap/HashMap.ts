@@ -73,12 +73,7 @@ export class HashMap<K, V> implements Map<K, V>
     
     entrySet(): Entry<K, V>[]
     {
-        const res: Entry<K, V>[] = [];
-
-        for(const entry of this)
-            res.push(entry);
-
-        return res;
+        return [...this];
     }
 
     get(k: K): V | undefined 
